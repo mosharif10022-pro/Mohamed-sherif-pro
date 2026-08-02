@@ -48,14 +48,14 @@
         <!-- Navigation Tabs -->
         <nav class="bg-slate-800 border-t border-slate-700 text-slate-300 overflow-x-auto">
             <div class="max-w-7xl mx-auto flex space-x-1 space-x-reverse text-sm whitespace-nowrap px-2">
-                <button onclick="switchTab('dash')" id="tab-dash" class="tab-btn active px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-chart-line text-emerald-400"></i> لوحة المدير</button>
+                <button onclick="switchTab('dash')" id="tab-dash" class="tab-btn active px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-lock text-amber-400"></i> لوحة المدير</button>
                 <button onclick="switchTab('rec')" id="tab-rec" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-truck-ramp-box"></i> الاستلام</button>
                 <button onclick="switchTab('pro')" id="tab-pro" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-gears"></i> التصنيع</button>
                 <button onclick="switchTab('pkg')" id="tab-pkg" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-box-open"></i> التعبئة</button>
                 <button onclick="switchTab('load')" id="tab-load" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-truck-loading"></i> التحميل</button>
                 <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-lock text-amber-400"></i> المخزن الدائم</button>
                 <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-file-invoice"></i> تقرير الوردية</button>
-                <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-lock text-amber-400"></i> الأرشيف</button>
+                <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-box-archive"></i> الأرشيف</button>
             </div>
         </nav>
     </header>
@@ -157,7 +157,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">الكود التلقائي للشحنة</label>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">الكود التلقائي لشحنة</label>
                         <input type="text" id="rec-code" readonly required class="w-full p-2.5 bg-slate-100 font-bold text-emerald-700 border rounded-lg text-sm outline-none" placeholder="سيتم إنشاؤه تلقائياً">
                     </div>
                     <div>
@@ -540,8 +540,8 @@
         let currentModalTarget = null;
         let selectorData = [];
 
+        let isDashUnlocked = false;
         let isStockUnlocked = false;
-        let isArchiveUnlocked = false;
 
         const refRec = ref(db, 'current_shift/rec');
         const refPro = ref(db, 'current_shift/pro');
@@ -583,15 +583,15 @@
 
         // Tab Switcher
         window.switchTab = function(tabKey) {
-            if (tabKey === 'stock' && !isStockUnlocked) {
-                const pass = prompt('قسم المخزن الدائم محمي. أدخل الرقم السري:');
-                if (pass === '5555') isStockUnlocked = true;
+            if (tabKey === 'dash' && !isDashUnlocked) {
+                const pass = prompt('قسم لوحة المدير محمي. أدخل الرقم السري:');
+                if (pass === '5555') isDashUnlocked = true;
                 else { alert('الرقم السري غير صحيح!'); return; }
             }
 
-            if (tabKey === 'archive' && !isArchiveUnlocked) {
-                const pass = prompt('قسم الأرشيف محمي. أدخل الرقم السري:');
-                if (pass === '5555') isArchiveUnlocked = true;
+            if (tabKey === 'stock' && !isStockUnlocked) {
+                const pass = prompt('قسم المخزن الدائم محمي. أدخل الرقم السري:');
+                if (pass === '5555') isStockUnlocked = true;
                 else { alert('الرقم السري غير صحيح!'); return; }
             }
 
