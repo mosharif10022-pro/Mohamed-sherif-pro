@@ -48,14 +48,14 @@
         <!-- Navigation Tabs -->
         <nav class="bg-slate-800 border-t border-slate-700 text-slate-300 overflow-x-auto">
             <div class="max-w-7xl mx-auto flex space-x-1 space-x-reverse text-sm whitespace-nowrap px-2">
-                <button onclick="switchTab('dash')" id="tab-dash" class="tab-btn active px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-lock text-amber-400"></i> لوحة المدير</button>
-                <button onclick="switchTab('rec')" id="tab-rec" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-truck-ramp-box"></i> الاستلام</button>
+                <button onclick="switchTab('rec')" id="tab-rec" class="tab-btn active px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-truck-ramp-box"></i> الاستلام</button>
                 <button onclick="switchTab('pro')" id="tab-pro" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-gears"></i> التصنيع</button>
                 <button onclick="switchTab('pkg')" id="tab-pkg" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-box-open"></i> التعبئة</button>
                 <button onclick="switchTab('load')" id="tab-load" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-truck-loading"></i> التحميل</button>
                 <button onclick="switchTab('stock')" id="tab-stock" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-lock text-amber-400"></i> المخزن الدائم</button>
                 <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-file-invoice"></i> تقرير الوردية</button>
                 <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-box-archive"></i> الأرشيف</button>
+                <button onclick="switchTab('dash')" id="tab-dash" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-lock text-amber-400"></i> لوحة المدير</button>
             </div>
         </nav>
     </header>
@@ -64,7 +64,7 @@
     <main class="max-w-7xl mx-auto w-full flex-grow p-4 md:p-6">
 
         <!-- 0. TAB: MANAGER DASHBOARD -->
-        <section id="sec-dash" class="tab-content space-y-6">
+        <section id="sec-dash" class="tab-content hidden space-y-6">
             <!-- Shift Summary -->
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                 <div class="flex justify-between items-center mb-4 border-b pb-3">
@@ -143,7 +143,7 @@
         </section>
 
         <!-- 1. TAB: RECEIVING -->
-        <section id="sec-rec" class="tab-content hidden space-y-6">
+        <section id="sec-rec" class="tab-content space-y-6">
             <!-- Multi-Notes Container -->
             <div id="notes-container-rec" class="bg-amber-50 border border-amber-200 p-4 rounded-xl shadow-sm"></div>
 
