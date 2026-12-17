@@ -114,13 +114,13 @@
                 </div>
             </div>
 
-            <!-- Suppliers Management (المدير) -->
+            <!-- Suppliers Management -->
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                 <h3 class="text-md font-bold text-slate-800 mb-3 flex items-center gap-2">
                     <i class="fa-solid fa-address-book text-emerald-600"></i> إشراف الموردين (تخصيص الأكواد التلقائية من 1001)
                 </h3>
                 
-                <form id="form-add-supplier" onsubmit="handleAddSupplier(event)" class="flex gap-3 mb-4">
+                <form id="form-add-supplier" onsubmit="window.handleAddSupplier(event)" class="flex gap-3 mb-4">
                     <input type="text" id="sup-name" required class="flex-grow p-2.5 bg-slate-50 border rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="أدخل اسم المورد الجديد (مثل: مزارع النيل)...">
                     <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-lg text-xs whitespace-nowrap flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> إضافة مورد
@@ -144,7 +144,6 @@
 
         <!-- 1. TAB: RECEIVING -->
         <section id="sec-rec" class="tab-content space-y-6">
-            <!-- Multi-Notes Container -->
             <div id="notes-container-rec" class="bg-amber-50 border border-amber-200 p-4 rounded-xl shadow-sm"></div>
 
             <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-200">
@@ -515,22 +514,29 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
 
+        // Firebase Configuration
         const firebaseConfig = {
-            apiKey: "AIzaSyDD9iazkVTUFrfG1UZTz_C0DiYsrITapS4",
-            authDomain: "mohammed-sharif-6f7b5.firebaseapp.com",
-            databaseURL: "https://mohammed-sharif-6f7b5-default-rtdb.firebaseio.com",
-            projectId: "mohammed-sharif-6f7b5",
-            storageBucket: "mohammed-sharif-6f7b5.firebasestorage.app",
-            messagingSenderId: "234658491188",
-            appId: "1:234658491188:web:84003ba0ca511375a19361"
+            apiKey: "AIzaSyAtzeuAxF4Ir6F7fILLU6GUKGHXTh0g8wM",
+            authDomain: "pro-mhmd.firebaseapp.com",
+            databaseURL: "https://pro-mhmd-default-rtdb.firebaseio.com",
+            projectId: "pro-mhmd",
+            storageBucket: "pro-mhmd.firebasestorage.app",
+            messagingSenderId: "504764543414",
+            appId: "1:504764543414:web:fc552e4bf4a2dd6e60d117",
+            measurementId: "G-NWFGGHZ800"
         };
 
         const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
         const db = getDatabase(app);
 
         let state = {
-            rec: {}, pro: {}, pkg: {}, load: {},
+            rec: {},
+            pro: {},
+            pkg: {},
+            load: {},
             notes: { rec: {}, pro: {}, pkg: {}, load: {} },
             stock: { g1: 0, g2: 0, g3: 0 },
             suppliers: {},
@@ -539,7 +545,6 @@
 
         let currentModalTarget = null;
         let selectorData = [];
-
         let isDashUnlocked = false;
         let isStockUnlocked = false;
 
@@ -571,14 +576,52 @@
                 }
             });
 
-            onValue(refRec, snap => { state.rec = snap.val() || {}; renderRec(); updateDashboardAndReport(); });
-            onValue(refPro, snap => { state.pro = snap.val() || {}; renderPro(); updateDashboardAndReport(); });
-            onValue(refPkg, snap => { state.pkg = snap.val() || {}; renderPkg(); updateDashboardAndReport(); });
-            onValue(refLoad, snap => { state.load = snap.val() || {}; renderLoad(); updateDashboardAndReport(); });
-            onValue(refNotes, snap => { state.notes = snap.val() || { rec:{}, pro:{}, pkg:{}, load:{} }; renderAllShiftNotes(); updateDashboardAndReport(); });
-            onValue(refStock, snap => { state.stock = snap.val() || { g1: 0, g2: 0, g3: 0 }; renderStock(); updateDashboardAndReport(); });
-            onValue(refSuppliers, snap => { state.suppliers = snap.val() || {}; renderSuppliers(); populateSupplierDropdown(); });
-            onValue(refArchive, snap => { state.archive = snap.val() || {}; renderArchive(); });
+            onValue(refRec, snap => {
+                state.rec = snap.val() || {};
+                renderRec();
+                updateDashboardAndReport();
+            });
+
+            onValue(refPro, snap => {
+                state.pro = snap.val() || {};
+                renderPro();
+                updateDashboardAndReport();
+            });
+
+            onValue(refPkg, snap => {
+                state.pkg = snap.val() || {};
+                renderPkg();
+                updateDashboardAndReport();
+            });
+
+            onValue(refLoad, snap => {
+                state.load = snap.val() || {};
+                renderLoad();
+                updateDashboardAndReport();
+            });
+
+            onValue(refNotes, snap => {
+                state.notes = snap.val() || { rec:{}, pro:{}, pkg:{}, load:{} };
+                renderAllShiftNotes();
+                updateDashboardAndReport();
+            });
+
+            onValue(refStock, snap => {
+                state.stock = snap.val() || { g1: 0, g2: 0, g3: 0 };
+                renderStock();
+                updateDashboardAndReport();
+            });
+
+            onValue(refSuppliers, snap => {
+                state.suppliers = snap.val() || {};
+                renderSuppliers();
+                populateSupplierDropdown();
+            });
+
+            onValue(refArchive, snap => {
+                state.archive = snap.val() || {};
+                renderArchive();
+            });
         });
 
         // Tab Switcher
@@ -588,7 +631,6 @@
                 if (pass === '5555') isDashUnlocked = true;
                 else { alert('الرقم السري غير صحيح!'); return; }
             }
-
             if (tabKey === 'stock' && !isStockUnlocked) {
                 const pass = prompt('قسم المخزن الدائم محمي. أدخل الرقم السري:');
                 if (pass === '5555') isStockUnlocked = true;
@@ -597,39 +639,46 @@
 
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            
+
             document.getElementById(`sec-${tabKey}`).classList.remove('hidden');
             document.getElementById(`tab-${tabKey}`).classList.add('active');
         };
 
         // --- SUPPLIERS MANAGEMENT ---
         window.handleAddSupplier = function(e) {
-            e.preventDefault();
-            const name = document.getElementById('sup-name').value.trim();
+            if(e) e.preventDefault();
+            const nameInput = document.getElementById('sup-name');
+            const name = nameInput.value.trim();
             if(!name) return;
 
-            const existingKeys = Object.keys(state.suppliers);
+            const existingSuppliers = Object.values(state.suppliers || {});
             let nextCode = 1001;
-            if(existingKeys.length > 0) {
-                const maxCode = Math.max(...Object.values(state.suppliers).map(s => parseInt(s.code) || 1000));
-                nextCode = maxCode + 1;
+            
+            if(existingSuppliers.length > 0) {
+                const validCodes = existingSuppliers
+                    .map(s => parseInt(s.code, 10))
+                    .filter(c => !isNaN(c));
+                if(validCodes.length > 0) {
+                    nextCode = Math.max(...validCodes) + 1;
+                }
             }
 
             push(refSuppliers, {
                 name: name,
                 code: nextCode.toString()
+            }).then(() => {
+                nameInput.value = '';
+            }).catch(err => {
+                alert("حدث خطأ أثناء إضافة المورد: " + err.message);
             });
-
-            document.getElementById('sup-name').value = '';
         };
 
         function renderSuppliers() {
             const tbody = document.getElementById('tbl-suppliers-body');
             tbody.innerHTML = '';
             const keys = Object.keys(state.suppliers);
-
             if(keys.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" class="p-3 text-center text-xs text-slate-400">لا يوجد موردين مضافين بعد.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="3" class="text-center p-4 text-slate-400">لا يوجد موردون مسجلون حالياً</td></tr>`;
                 return;
             }
 
@@ -640,7 +689,9 @@
                         <td class="p-2.5 font-bold text-emerald-600">${sup.code}</td>
                         <td class="p-2.5 font-semibold text-slate-800">${sup.name}</td>
                         <td class="p-2.5 text-center">
-                            <button onclick="deleteSupplier('${key}')" class="text-rose-500 hover:text-rose-700 text-xs"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="window.deleteSupplier('${key}')" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 hover:bg-red-100">
+                                <i class="fa-solid fa-trash"></i> حذف
+                            </button>
                         </td>
                     </tr>
                 `;
@@ -648,7 +699,7 @@
         }
 
         window.deleteSupplier = function(key) {
-            if(confirm('هل تريد حذف هذا المورد من القائمة المعتمدة؟')) {
+            if(confirm('هل أنت تأكد من حذف هذا المورد؟')) {
                 remove(ref(db, `suppliers/${key}`));
             }
         };
@@ -656,128 +707,59 @@
         function populateSupplierDropdown() {
             const select = document.getElementById('rec-supplier-select');
             select.innerHTML = '<option value="">-- اختر المورد --</option>';
-
-            Object.values(state.suppliers).forEach(sup => {
-                select.innerHTML += `<option value="${sup.code}" data-name="${sup.name}">${sup.name} (كود: ${sup.code})</option>`;
+            Object.keys(state.suppliers).forEach(key => {
+                const sup = state.suppliers[key];
+                select.innerHTML += `<option value="${sup.code}" data-name="${sup.name}">[${sup.code}] ${sup.name}</option>`;
             });
         }
 
         window.generateRecCode = function() {
             const select = document.getElementById('rec-supplier-select');
             const supCode = select.value;
-            const codeInput = document.getElementById('rec-code');
-
-            if (!supCode) {
-                codeInput.value = '';
+            if(!supCode) {
+                document.getElementById('rec-code').value = '';
                 return;
             }
 
-            const now = new Date();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const hours = String(now.getHours()).padStart(2, '0');
-            const mins = String(now.getMinutes()).padStart(2, '0');
-
-            const datePart = `${month}${day}`;
-            const timePart = `${hours}${mins}`;
-
-            codeInput.value = `${supCode}-${datePart}-${timePart}`;
+            const recEntries = Object.values(state.rec);
+            const countForSup = recEntries.filter(r => r.supplierCode === supCode).length + 1;
+            const seqStr = countForSup.toString().padStart(2, '0');
+            
+            document.getElementById('rec-code').value = `${supCode}-${seqStr}`;
         };
 
-        // --- MULTI-NOTES SYSTEM ---
-        function renderAllShiftNotes() {
-            ['rec', 'pro', 'pkg', 'load'].forEach(sec => {
-                const container = document.getElementById(`notes-container-${sec}`);
-                if (!container) return;
-
-                const secNotes = state.notes[sec] || {};
-                const noteKeys = Object.keys(secNotes);
-
-                let colorClasses = {
-                    rec: 'amber', pro: 'blue', pkg: 'purple', load: 'amber'
-                }[sec];
-
-                let html = `
-                    <div class="flex justify-between items-center mb-2">
-                        <label class="block text-xs font-bold text-${colorClasses}-900 flex items-center gap-2">
-                            <i class="fa-solid fa-clipboard text-${colorClasses}-600"></i> ملاحظات المهندسين والتشغيل (${noteKeys.length})
-                        </label>
-                        <button onclick="promptAddNote('${sec}')" class="bg-${colorClasses}-600 hover:bg-${colorClasses}-700 text-white font-bold px-3 py-1 rounded-lg text-xs flex items-center gap-1">
-                            <i class="fa-solid fa-plus"></i> إضافة ملحوظة جديدة
-                        </button>
-                    </div>
-                `;
-
-                if(noteKeys.length === 0) {
-                    html += `<p class="text-xs text-${colorClasses}-700/70 italic">لا توجد ملاحظات مدونة حتى الآن.</p>`;
-                } else {
-                    html += `<div class="space-y-1.5 mt-2">`;
-                    noteKeys.forEach(nKey => {
-                        const note = secNotes[nKey];
-                        html += `
-                            <div class="bg-white p-2 rounded-lg border border-${colorClasses}-200 flex justify-between items-center text-xs">
-                                <div>
-                                    <span class="text-slate-400 font-mono text-[10px] ml-2">${note.time || ''}</span>
-                                    <span class="text-slate-800 font-semibold">${note.text}</span>
-                                </div>
-                                <div class="flex gap-2">
-                                    <button onclick="editNote('${sec}', '${nKey}', '${note.text}')" class="text-blue-600 hover:text-blue-800"><i class="fa-solid fa-pen-to-square"></i></button>
-                                    <button onclick="deleteNote('${sec}', '${nKey}')" class="text-rose-500 hover:text-rose-700"><i class="fa-solid fa-trash"></i></button>
-                                </div>
-                            </div>
-                        `;
-                    });
-                    html += `</div>`;
-                }
-
-                container.innerHTML = html;
-            });
-        }
-
-        window.promptAddNote = function(sec) {
-            const text = prompt('اكتب الملاحظة الجديدة للوردية:');
-            if(text && text.trim()) {
-                const nowStr = new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'});
-                push(ref(db, `current_shift/notes/${sec}`), {
-                    text: text.trim(),
-                    time: nowStr
-                });
-            }
-        };
-
-        window.editNote = function(sec, noteKey, currentText) {
-            const newText = prompt('تعديل الملاحظة:', currentText);
-            if(newText && newText.trim()) {
-                update(ref(db, `current_shift/notes/${sec}/${noteKey}`), {
-                    text: newText.trim()
-                });
-            }
-        };
-
-        window.deleteNote = function(sec, noteKey) {
-            if(confirm('حذف هذه الملاحظة؟')) {
-                remove(ref(db, `current_shift/notes/${sec}/${noteKey}`));
-            }
-        };
-
-        // --- 1. RECEIVING ---
+        // --- RECEIVING LOGIC ---
         window.handleRecSubmit = function(e) {
             e.preventDefault();
             const select = document.getElementById('rec-supplier-select');
+            const supCode = select.value;
             const selectedOpt = select.options[select.selectedIndex];
             const supName = selectedOpt ? selectedOpt.getAttribute('data-name') : '';
+            const code = document.getElementById('rec-code').value;
+            const weight = parseFloat(document.getElementById('rec-weight').value) || 0;
+            const cratesIn = parseInt(document.getElementById('rec-crates-in').value) || 0;
+            const cratesOut = parseInt(document.getElementById('rec-crates-out').value) || 0;
+            const notes = document.getElementById('rec-notes').value.trim();
 
-            const newItem = {
-                supplier: supName,
-                code: document.getElementById('rec-code').value.trim(),
-                weight: parseFloat(document.getElementById('rec-weight').value) || 0,
-                cratesIn: parseInt(document.getElementById('rec-crates-in').value) || 0,
-                cratesOut: parseInt(document.getElementById('rec-crates-out').value) || 0,
-                notes: document.getElementById('rec-notes').value.trim(),
-                time: new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'})
-            };
-            push(refRec, newItem);
+            if(!supCode || !code) return;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            push(refRec, {
+                time: timeStr,
+                supplierCode: supCode,
+                supplierName: supName,
+                code: code,
+                weight: weight,
+                cratesIn: cratesIn,
+                cratesOut: cratesOut,
+                notes: notes,
+                timestamp: Date.now()
+            });
+
             document.getElementById('form-rec').reset();
+            document.getElementById('rec-code').value = '';
         };
 
         function renderRec() {
@@ -786,18 +768,25 @@
             const keys = Object.keys(state.rec);
             document.getElementById('rec-count').innerText = `${keys.length} شحنات`;
 
+            if(keys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4 text-slate-400">لا توجد استلامات مسجلة بالوردية</td></tr>`;
+                return;
+            }
+
             keys.forEach(key => {
                 const item = state.rec[key];
                 tbody.innerHTML += `
-                    <tr class="border-b hover:bg-slate-50 transition">
-                        <td class="p-3 text-xs text-slate-400">${item.time}</td>
-                        <td class="p-3 font-semibold text-slate-800">${item.supplier}</td>
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-3 text-xs text-slate-500">${item.time}</td>
+                        <td class="p-3 font-semibold text-slate-800">${item.supplierName}</td>
                         <td class="p-3 font-bold text-emerald-600">${item.code}</td>
-                        <td class="p-3 font-bold">${item.weight} كجم</td>
-                        <td class="p-3 text-xs">${item.cratesIn} / ${item.cratesOut}</td>
+                        <td class="p-3 font-bold text-slate-800">${item.weight} كجم</td>
+                        <td class="p-3"><span class="text-emerald-600 font-bold">${item.cratesIn}</span> / <span class="text-rose-600 font-bold">${item.cratesOut}</span></td>
                         <td class="p-3 text-xs text-slate-500">${item.notes || '-'}</td>
                         <td class="p-3 text-center">
-                            <button onclick="deleteRec('${key}')" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="window.deleteRec('${key}')" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 hover:bg-red-100">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </td>
                     </tr>
                 `;
@@ -805,20 +794,33 @@
         }
 
         window.deleteRec = function(key) {
-            if(confirm('حذف سجل الاستلام هذا؟')) remove(ref(db, `current_shift/rec/${key}`));
+            if(confirm('هل أنت تأكد من حذف هذا السجل؟')) {
+                remove(ref(db, `current_shift/rec/${key}`));
+            }
         };
 
-        // --- 2. PROCESSING ---
+        // --- PROCESSING LOGIC ---
         window.handleProSubmit = function(e) {
             e.preventDefault();
-            const newItem = {
-                code: document.getElementById('pro-code').value.trim(),
-                pallets: parseInt(document.getElementById('pro-pallets').value) || 0,
-                notes: document.getElementById('pro-notes').value.trim(),
-                time: new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'})
-            };
-            push(refPro, newItem);
+            const code = document.getElementById('pro-code').value;
+            const pallets = parseInt(document.getElementById('pro-pallets').value) || 0;
+            const notes = document.getElementById('pro-notes').value.trim();
+
+            if(!code) return;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            push(refPro, {
+                time: timeStr,
+                code: code,
+                pallets: pallets,
+                notes: notes,
+                timestamp: Date.now()
+            });
+
             document.getElementById('form-pro').reset();
+            document.getElementById('pro-code').value = '';
         };
 
         function renderPro() {
@@ -827,16 +829,23 @@
             const keys = Object.keys(state.pro);
             document.getElementById('pro-count').innerText = `${keys.length} عمليات`;
 
+            if(keys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center p-4 text-slate-400">لا توجد عمليات تصنيع مسجلة</td></tr>`;
+                return;
+            }
+
             keys.forEach(key => {
                 const item = state.pro[key];
                 tbody.innerHTML += `
-                    <tr class="border-b hover:bg-slate-50 transition">
-                        <td class="p-3 text-xs text-slate-400">${item.time}</td>
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-3 text-xs text-slate-500">${item.time}</td>
                         <td class="p-3 font-bold text-blue-600">${item.code}</td>
-                        <td class="p-3 font-semibold">${item.pallets} بالتة</td>
+                        <td class="p-3 font-bold text-slate-800">${item.pallets} بالتة</td>
                         <td class="p-3 text-xs text-slate-500">${item.notes || '-'}</td>
                         <td class="p-3 text-center">
-                            <button onclick="deletePro('${key}')" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="window.deletePro('${key}')" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 hover:bg-red-100">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </td>
                     </tr>
                 `;
@@ -844,24 +853,35 @@
         }
 
         window.deletePro = function(key) {
-            if(confirm('حذف قيد التصنيع هذا؟')) remove(ref(db, `current_shift/pro/${key}`));
+            if(confirm('هل أنت تأكد من حذف هذا السجل؟')) {
+                remove(ref(db, `current_shift/pro/${key}`));
+            }
         };
 
-        // --- 3. PACKAGING ---
+        // --- PACKAGING LOGIC ---
         window.handlePkgSubmit = function(e) {
             e.preventDefault();
+            const code = document.getElementById('pkg-code').value;
             const g1 = parseInt(document.getElementById('pkg-g1').value) || 0;
             const g2 = parseInt(document.getElementById('pkg-g2').value) || 0;
             const g3 = parseInt(document.getElementById('pkg-g3').value) || 0;
+            const notes = document.getElementById('pkg-notes').value.trim();
 
-            const newItem = {
-                code: document.getElementById('pkg-code').value.trim(),
-                g1: g1, g2: g2, g3: g3,
-                notes: document.getElementById('pkg-notes').value.trim(),
-                time: new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'})
-            };
+            if(!code) return;
 
-            push(refPkg, newItem);
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            push(refPkg, {
+                time: timeStr,
+                code: code,
+                g1: g1,
+                g2: g2,
+                g3: g3,
+                notes: notes,
+                timestamp: Date.now()
+            });
+
             update(refStock, {
                 g1: (state.stock.g1 || 0) + g1,
                 g2: (state.stock.g2 || 0) + g2,
@@ -869,6 +889,10 @@
             });
 
             document.getElementById('form-pkg').reset();
+            document.getElementById('pkg-code').value = '';
+            document.getElementById('pkg-g1').value = '0';
+            document.getElementById('pkg-g2').value = '0';
+            document.getElementById('pkg-g3').value = '0';
         };
 
         function renderPkg() {
@@ -877,18 +901,25 @@
             const keys = Object.keys(state.pkg);
             document.getElementById('pkg-count').innerText = `${keys.length} سجلات`;
 
+            if(keys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center p-4 text-slate-400">لا توجد عمليات تعبئة مسجلة</td></tr>`;
+                return;
+            }
+
             keys.forEach(key => {
                 const item = state.pkg[key];
                 tbody.innerHTML += `
-                    <tr class="border-b hover:bg-slate-50 transition">
-                        <td class="p-3 text-xs text-slate-400">${item.time}</td>
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-3 text-xs text-slate-500">${item.time}</td>
                         <td class="p-3 font-bold text-purple-600">${item.code}</td>
-                        <td class="p-3 font-bold text-emerald-700">+${item.g1}</td>
-                        <td class="p-3 font-bold text-blue-700">+${item.g2}</td>
-                        <td class="p-3 font-bold text-amber-700">+${item.g3}</td>
+                        <td class="p-3 font-bold text-emerald-600">${item.g1}</td>
+                        <td class="p-3 font-bold text-blue-600">${item.g2}</td>
+                        <td class="p-3 font-bold text-amber-600">${item.g3}</td>
                         <td class="p-3 text-xs text-slate-500">${item.notes || '-'}</td>
                         <td class="p-3 text-center">
-                            <button onclick="deletePkg('${key}')" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="window.deletePkg('${key}')" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 hover:bg-red-100">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </td>
                     </tr>
                 `;
@@ -896,42 +927,54 @@
         }
 
         window.deletePkg = function(key) {
-            const item = state.pkg[key];
-            if(!item) return;
-
-            if(confirm('حذف التعبئة سخصم الكميات المضافة من المخزن الدائم تلقائياً. استمرار؟')) {
-                update(refStock, {
-                    g1: Math.max(0, (state.stock.g1 || 0) - item.g1),
-                    g2: Math.max(0, (state.stock.g2 || 0) - item.g2),
-                    g3: Math.max(0, (state.stock.g3 || 0) - item.g3)
-                });
+            if(confirm('هل أنت تأكد من الحذف؟ ملاحظة: لن يخفض هذا العملية من المخزن الدائم آلياً لتجنب التضارب.')) {
                 remove(ref(db, `current_shift/pkg/${key}`));
             }
         };
 
-        // --- 4. LOADING ---
+        // --- LOADING LOGIC ---
         window.handleLoadSubmit = function(e) {
             e.preventDefault();
+            const client = document.getElementById('load-client').value.trim();
+            const code = document.getElementById('load-code').value;
             const g1 = parseInt(document.getElementById('load-g1').value) || 0;
             const g2 = parseInt(document.getElementById('load-g2').value) || 0;
             const g3 = parseInt(document.getElementById('load-g3').value) || 0;
+            const notes = document.getElementById('load-notes').value.trim();
 
-            const newItem = {
-                client: document.getElementById('load-client').value.trim(),
-                code: document.getElementById('load-code').value.trim(),
-                g1: g1, g2: g2, g3: g3,
-                notes: document.getElementById('load-notes').value.trim(),
-                time: new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute:'2-digit'})
-            };
+            if(!client || !code) return;
 
-            push(refLoad, newItem);
+            if(g1 > (state.stock.g1 || 0) || g2 > (state.stock.g2 || 0) || g3 > (state.stock.g3 || 0)) {
+                if(!confirm('تحذير: الكمية المطلوبة للتحميل أكبر من الرصيد المتاح بالمخزن الدائم. هل تريد المتابعة والسماح بالرصيد بالسالب؟')) {
+                    return;
+                }
+            }
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            push(refLoad, {
+                time: timeStr,
+                client: client,
+                code: code,
+                g1: g1,
+                g2: g2,
+                g3: g3,
+                notes: notes,
+                timestamp: Date.now()
+            });
+
             update(refStock, {
-                g1: Math.max(0, (state.stock.g1 || 0) - g1),
-                g2: Math.max(0, (state.stock.g2 || 0) - g2),
-                g3: Math.max(0, (state.stock.g3 || 0) - g3)
+                g1: (state.stock.g1 || 0) - g1,
+                g2: (state.stock.g2 || 0) - g2,
+                g3: (state.stock.g3 || 0) - g3
             });
 
             document.getElementById('form-load').reset();
+            document.getElementById('load-code').value = '';
+            document.getElementById('load-g1').value = '0';
+            document.getElementById('load-g2').value = '0';
+            document.getElementById('load-g3').value = '0';
         };
 
         function renderLoad() {
@@ -940,19 +983,26 @@
             const keys = Object.keys(state.load);
             document.getElementById('load-count').innerText = `${keys.length} شحنات`;
 
+            if(keys.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-slate-400">لا توجد شحنات تحميل مسجلة</td></tr>`;
+                return;
+            }
+
             keys.forEach(key => {
                 const item = state.load[key];
                 tbody.innerHTML += `
-                    <tr class="border-b hover:bg-slate-50 transition">
-                        <td class="p-3 text-xs text-slate-400">${item.time}</td>
-                        <td class="p-3 font-bold text-amber-700">${item.client}</td>
-                        <td class="p-3 font-bold text-purple-600">${item.code || '-'}</td>
-                        <td class="p-3 font-bold text-slate-700">-${item.g1}</td>
-                        <td class="p-3 font-bold text-slate-700">-${item.g2}</td>
-                        <td class="p-3 font-bold text-slate-700">-${item.g3}</td>
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-3 text-xs text-slate-500">${item.time}</td>
+                        <td class="p-3 font-semibold text-slate-800">${item.client}</td>
+                        <td class="p-3 font-bold text-amber-600">${item.code}</td>
+                        <td class="p-3 font-bold text-emerald-600">${item.g1}</td>
+                        <td class="p-3 font-bold text-blue-600">${item.g2}</td>
+                        <td class="p-3 font-bold text-amber-600">${item.g3}</td>
                         <td class="p-3 text-xs text-slate-500">${item.notes || '-'}</td>
                         <td class="p-3 text-center">
-                            <button onclick="deleteLoad('${key}')" class="text-rose-500 hover:text-rose-700 text-xs px-2 py-1"><i class="fa-solid fa-trash"></i></button>
+                            <button onclick="window.deleteLoad('${key}')" class="text-red-500 hover:text-red-700 text-xs px-2 py-1 rounded bg-red-50 hover:bg-red-100">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
                         </td>
                     </tr>
                 `;
@@ -960,293 +1010,250 @@
         }
 
         window.deleteLoad = function(key) {
-            const item = state.load[key];
-            if(!item) return;
-
-            if(confirm('إلغاء التحميل يُعيد الكميات المسحوبة للمخزن الدائم. استمرار؟')) {
-                update(refStock, {
-                    g1: (state.stock.g1 || 0) + item.g1,
-                    g2: (state.stock.g2 || 0) + item.g2,
-                    g3: (state.stock.g3 || 0) + item.g3
-                });
+            if(confirm('هل أنت تأكد من الحذف؟')) {
                 remove(ref(db, `current_shift/load/${key}`));
             }
         };
 
-        // --- 5. STOCK RENDERER ---
+        // --- STOCK DISPLAY ---
         function renderStock() {
-            document.getElementById('stk-g1').innerText = (state.stock.g1 || 0).toLocaleString();
-            document.getElementById('stk-g2').innerText = (state.stock.g2 || 0).toLocaleString();
-            document.getElementById('stk-g3').innerText = (state.stock.g3 || 0).toLocaleString();
+            const g1 = state.stock.g1 || 0;
+            const g2 = state.stock.g2 || 0;
+            const g3 = state.stock.g3 || 0;
+
+            document.getElementById('stk-g1').innerText = g1;
+            document.getElementById('stk-g2').innerText = g2;
+            document.getElementById('stk-g3').innerText = g3;
+
+            document.getElementById('dash-stk-g1').innerText = g1;
+            document.getElementById('dash-stk-g2').innerText = g2;
+            document.getElementById('dash-stk-g3').innerText = g3;
         }
 
         window.resetPermanentStock = function() {
-            const pass = prompt('تصفير المخزن الدائم يتم أثناء الجرد الفعلي فقط.\nاكتب (صفر) للتأكيد:');
-            if (pass === 'صفر') {
+            const pass = prompt('تنبيه هام: تصفير الرصيد سيعيد المخزن إلى (0). أدخل كلمة السر للتأكيد:');
+            if(pass === '5555') {
                 set(refStock, { g1: 0, g2: 0, g3: 0 });
-                alert('تم تصفير المخزن بنجاح.');
+                alert('تم تصفير رصيد المخزن الدائم بنجاح.');
+            } else if(pass !== null) {
+                alert('كلمة المرور غير صحيحة!');
             }
         };
 
-        // --- STRICT CODE SELECTOR SYSTEM ---
-        window.openSelectorModal = function(source) {
-            currentModalTarget = source;
+        // --- NOTES SYSTEM ---
+        function renderAllShiftNotes() {
+            ['rec', 'pro', 'pkg', 'load'].forEach(sec => {
+                const container = document.getElementById(`notes-container-${sec}`);
+                if(!container) return;
+
+                const secNotes = state.notes[sec] || {};
+                const keys = Object.keys(secNotes);
+
+                let html = `
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sticky-note text-amber-500"></i> ملاحظات الوردية (${sec.toUpperCase()})
+                        </h4>
+                        <button onclick="window.addShiftNote('${sec}')" class="text-xs bg-white border border-slate-300 hover:bg-slate-50 px-2 py-1 rounded font-bold text-slate-700">
+                            <i class="fa-solid fa-plus text-emerald-600"></i> إضافة ملاحظة
+                        </button>
+                    </div>
+                `;
+
+                if(keys.length === 0) {
+                    html += `<p class="text-xs text-slate-400 italic">لا توجد ملاحظات مسجلة بهذا القسم.</p>`;
+                } else {
+                    html += `<ul class="space-y-1.5">`;
+                    keys.forEach(k => {
+                        html += `
+                            <li class="flex justify-between items-center text-xs bg-white/80 p-2 rounded border border-slate-200">
+                                <span>📌 ${secNotes[k]}</span>
+                                <button onclick="window.deleteShiftNote('${sec}', '${k}')" class="text-rose-500 hover:text-rose-700 px-1">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </li>
+                        `;
+                    });
+                    html += `</ul>`;
+                }
+
+                container.innerHTML = html;
+            });
+        }
+
+        window.addShiftNote = function(sec) {
+            const text = prompt('أدخل نص الملاحظة الهامة للوردية:');
+            if(text && text.trim()) {
+                push(ref(db, `current_shift/notes/${sec}`), text.trim());
+            }
+        };
+
+        window.deleteShiftNote = function(sec, key) {
+            remove(ref(db, `current_shift/notes/${sec}/${key}`));
+        };
+
+        // --- MODAL SELECTOR ---
+        window.openSelectorModal = function(type) {
+            currentModalTarget = type;
             const modal = document.getElementById('modal-selector');
             const title = document.getElementById('modal-title');
+            document.getElementById('modal-search').value = '';
 
-            if (source === 'rec') {
-                title.innerText = 'اختر كود من الاستلام للتصنيع';
-                selectorData = Object.values(state.rec).map(i => ({ code: i.code, detail: `المورد: ${i.supplier} | الوزن: ${i.weight}كجم` }));
-            } else if (source === 'pro') {
-                title.innerText = 'اختر كود من التصنيع للتعبئة';
-                selectorData = Object.values(state.pro).map(i => ({ code: i.code, detail: `البالتات: ${i.pallets} | ملاحظات: ${i.notes || '-'}` }));
-            } else if (source === 'pkg') {
-                title.innerText = 'اختر كود من التعبئة للتحميل';
-                selectorData = Object.values(state.pkg).map(i => ({ code: i.code, detail: `أولى: ${i.g1} | ثانية: ${i.g2} | ثالثة: ${i.g3}` }));
+            selectorData = [];
+            if(type === 'rec') {
+                title.innerText = "اختيار كود من سجلات الاستلام";
+                selectorData = Object.values(state.rec).map(r => ({ code: r.code, label: `المورد: ${r.supplierName} - كود: ${r.code} (${r.weight} كجم)` }));
+            } else if(type === 'pro') {
+                title.innerText = "اختيار كود من سجلات التصنيع";
+                selectorData = Object.values(state.pro).map(p => ({ code: p.code, label: `كود التصنيع: ${p.code} (${p.pallets} بالتة)` }));
+            } else if(type === 'pkg') {
+                title.innerText = "اختيار كود من سجلات التعبئة";
+                selectorData = Object.values(state.pkg).map(k => ({ code: k.code, label: `كود التعبئة: ${k.code} (أولى:${k.g1} - ثانية:${k.g2} - ثالثة:${k.g3})` }));
             }
 
             renderModalList(selectorData);
             modal.classList.remove('hidden');
         };
 
-        function renderModalList(items) {
-            const list = document.getElementById('modal-list');
-            list.innerHTML = '';
-
-            if(items.length === 0) {
-                list.innerHTML = `<p class="text-xs text-center text-slate-400 py-4">لا توجد أكواد متاحة في هذه المرحلة بعد.</p>`;
+        function renderModalList(list) {
+            const container = document.getElementById('modal-list');
+            container.innerHTML = '';
+            if(list.length === 0) {
+                container.innerHTML = `<p class="text-center text-slate-400 py-6 text-xs">لا توجد أكواد متاحة للاختيار</p>`;
                 return;
             }
 
-            items.forEach(item => {
-                list.innerHTML += `
-                    <div onclick="selectCode('${item.code}')" class="p-3 bg-slate-50 hover:bg-emerald-50 border rounded-lg cursor-pointer transition flex justify-between items-center group">
-                        <div>
-                            <span class="font-bold text-sm text-slate-800 group-hover:text-emerald-700">${item.code}</span>
-                            <p class="text-xs text-slate-500">${item.detail}</p>
-                        </div>
-                        <i class="fa-solid fa-chevron-left text-slate-300 group-hover:text-emerald-600 text-xs"></i>
+            list.forEach(item => {
+                container.innerHTML += `
+                    <div onclick="window.selectModalCode('${item.code}')" class="p-3 bg-slate-50 border hover:bg-emerald-50 hover:border-emerald-300 rounded-xl cursor-pointer transition flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-800">${item.label}</span>
+                        <span class="text-xs bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-lg">اختيار</span>
                     </div>
                 `;
             });
         }
 
         window.filterSelectorModal = function() {
-            const query = document.getElementById('modal-search').value.toLowerCase();
-            const filtered = selectorData.filter(i => 
-                (i.code && i.code.toLowerCase().includes(query)) || 
-                (i.detail && i.detail.toLowerCase().includes(query))
-            );
+            const q = document.getElementById('modal-search').value.toLowerCase();
+            const filtered = selectorData.filter(d => d.label.toLowerCase().includes(q) || d.code.toLowerCase().includes(q));
             renderModalList(filtered);
         };
 
-        window.selectCode = function(code) {
-            if (currentModalTarget === 'rec') {
+        window.selectModalCode = function(code) {
+            if(currentModalTarget === 'rec') {
                 document.getElementById('pro-code').value = code;
-            } else if (currentModalTarget === 'pro') {
+            } else if(currentModalTarget === 'pro') {
                 document.getElementById('pkg-code').value = code;
-            } else if (currentModalTarget === 'pkg') {
+            } else if(currentModalTarget === 'pkg') {
                 document.getElementById('load-code').value = code;
             }
-            closeSelectorModal();
+            window.closeSelectorModal();
         };
 
         window.closeSelectorModal = function() {
             document.getElementById('modal-selector').classList.add('hidden');
         };
 
-        // --- DASHBOARD & ADVANCED FORMATTED REPORT ---
+        // --- DASHBOARD & REPORT GENERATION ---
         function updateDashboardAndReport() {
-            const totalRecWeight = Object.values(state.rec).reduce((acc, curr) => acc + (curr.weight || 0), 0);
-            const totalProPallets = Object.values(state.pro).reduce((acc, curr) => acc + (curr.pallets || 0), 0);
-            const totalPkg = Object.values(state.pkg).reduce((acc, curr) => acc + (curr.g1 || 0) + (curr.g2 || 0) + (curr.g3 || 0), 0);
-            const totalLoad = Object.values(state.load).reduce((acc, curr) => acc + (curr.g1 || 0) + (curr.g2 || 0) + (curr.g3 || 0), 0);
-
+            const totalRecWeight = Object.values(state.rec).reduce((acc, r) => acc + (parseFloat(r.weight)||0), 0);
             document.getElementById('dash-rec-total').innerText = totalRecWeight.toLocaleString();
+
+            const totalProPallets = Object.values(state.pro).reduce((acc, p) => acc + (parseInt(p.pallets)||0), 0);
             document.getElementById('dash-pro-total').innerText = totalProPallets.toLocaleString();
-            document.getElementById('dash-pkg-total').innerText = totalPkg.toLocaleString();
-            document.getElementById('dash-load-total').innerText = totalLoad.toLocaleString();
 
-            document.getElementById('dash-stk-g1').innerText = (state.stock.g1 || 0).toLocaleString();
-            document.getElementById('dash-stk-g2').innerText = (state.stock.g2 || 0).toLocaleString();
-            document.getElementById('dash-stk-g3').innerText = (state.stock.g3 || 0).toLocaleString();
+            const totalPkgItems = Object.values(state.pkg).reduce((acc, k) => acc + (parseInt(k.g1)||0) + (parseInt(k.g2)||0) + (parseInt(k.g3)||0), 0);
+            document.getElementById('dash-pkg-total').innerText = totalPkgItems.toLocaleString();
 
-            // ADVANCED SEPARATE-LINE REPORT GENERATOR
-            const dateStr = new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+            const totalLoadItems = Object.values(state.load).reduce((acc, l) => acc + (parseInt(l.g1)||0) + (parseInt(l.g2)||0) + (parseInt(l.g3)||0), 0);
+            document.getElementById('dash-load-total').innerText = totalLoadItems.toLocaleString();
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ar-EG');
             
-            let txt = `====================================\n`;
-            txt += `📋  تـقـريـر حـركـة الـورديـة - Mo.Sh Pro\n`;
-            txt += `📅  التاريخ: ${dateStr}\n`;
-            txt += `====================================\n\n`;
+            let rep = `📌 *تقرير حركة الوردية - Mo.Sh Pro V9.0*\n📅 التاريخ: ${dateStr}\n-----------------------------------\n\n`;
 
-            // 1. RECEIVING
-            txt += `📥 【 1. حــركــة الاســتــلام 】\n`;
-            txt += `------------------------------------\n`;
-            const recs = Object.values(state.rec);
-            if(recs.length === 0) {
-                txt += `• لا توجد عمليات استلام.\n\n`;
-            } else {
-                recs.forEach((r, i) => {
-                    txt += `📌 شحنة رقم (${i+1}):\n`;
-                    txt += `   ⏰ الوقت: ${r.time}\n`;
-                    txt += `   👤 المورد: ${r.supplier}\n`;
-                    txt += `   🏷️ الكود التلقائي: ${r.code}\n`;
-                    txt += `   ⚖️ الوزن: ${r.weight} كجم\n`;
-                    txt += `   🧺 برانيك دخول: ${r.cratesIn}\n`;
-                    txt += `   🧺 برانيك خروج: ${r.cratesOut}\n`;
-                    txt += `   📝 ملاحظات: ${r.notes || 'لا يوجد'}\n`;
-                    txt += `   ................................\n`;
-                });
-                txt += `📊 إجمالي وزن الاستلام: ${totalRecWeight} كجم\n\n`;
-            }
+            rep += `📥 *1. إجمالي الاستلام الخام:*\n`;
+            rep += `• إجمالي الوزن المستلم: ${totalRecWeight} كجم\n`;
+            Object.values(state.rec).forEach(r => {
+                rep += `  - [${r.code}] ${r.supplierName}: ${r.weight} كجم (برانيك: +${r.cratesIn} / -${r.cratesOut})\n`;
+            });
 
-            // Rec Notes
-            const recNotes = Object.values(state.notes.rec || {});
-            if(recNotes.length > 0) {
-                txt += `💡 ملاحظات قسم الاستلام:\n`;
-                recNotes.forEach(n => txt += `   • [${n.time || ''}] ${n.text}\n`);
-                txt += `\n`;
-            }
+            rep += `\n⚙️ *2. إجمالي التصنيع:*\n`;
+            rep += `• إجمالي البالتات: ${totalProPallets} بالتة\n`;
+            Object.values(state.pro).forEach(p => {
+                rep += `  - الكود: ${p.code} -> ${p.pallets} بالتة (${p.notes||'لا يوجد'})\n`;
+            });
 
-            // 2. PROCESSING
-            txt += `⚙️ 【 2. حــركــة الـتـصـنـيـع 】\n`;
-            txt += `------------------------------------\n`;
-            const pros = Object.values(state.pro);
-            if(pros.length === 0) {
-                txt += `• لا توجد عمليات تصنيع.\n\n`;
-            } else {
-                pros.forEach((p, i) => {
-                    txt += `📌 عملية رقم (${i+1}):\n`;
-                    txt += `   ⏰ الوقت: ${p.time}\n`;
-                    txt += `   🏷️ كود الخام: ${p.code}\n`;
-                    txt += `   📦 عدد البالتات: ${p.pallets} بالتة\n`;
-                    txt += `   📝 ملاحظات: ${p.notes || 'لا يوجد'}\n`;
-                    txt += `   ................................\n`;
-                });
-                txt += `📊 إجمالي البالتات المصنعة: ${totalProPallets} بالتة\n\n`;
-            }
+            rep += `\n📦 *3. إجمالي التعبئة (تمت إضافتها للمخزن):*\n`;
+            Object.values(state.pkg).forEach(k => {
+                rep += `  - كود ${k.code}: (درجة1: ${k.g1} | درجة2: ${k.g2} | درجة3: ${k.g3})\n`;
+            });
 
-            // Pro Notes
-            const proNotes = Object.values(state.notes.pro || {});
-            if(proNotes.length > 0) {
-                txt += `💡 ملاحظات قسم التصنيع:\n`;
-                proNotes.forEach(n => txt += `   • [${n.time || ''}] ${n.text}\n`);
-                txt += `\n`;
-            }
+            rep += `\n🚛 *4. إجمالي التحميل والشحن:*\n`;
+            Object.values(state.load).forEach(l => {
+                rep += `  - العميل [${l.client}] - كود ${l.code}: (درجة1: ${l.g1} | درجة2: ${l.g2} | درجة3: ${l.g3})\n`;
+            });
 
-            // 3. PACKAGING
-            txt += `📦 【 3. حــركــة الـتـعـبـئـة 】\n`;
-            txt += `------------------------------------\n`;
-            const pkgs = Object.values(state.pkg);
-            let totalG1_pkg = 0, totalG2_pkg = 0, totalG3_pkg = 0;
-            if(pkgs.length === 0) {
-                txt += `• لا توجد عمليات تعبئة.\n\n`;
-            } else {
-                pkgs.forEach((k, i) => {
-                    totalG1_pkg += k.g1; totalG2_pkg += k.g2; totalG3_pkg += k.g3;
-                    txt += `📌 عملية تعبئة رقم (${i+1}):\n`;
-                    txt += `   ⏰ الوقت: ${k.time}\n`;
-                    txt += `   🏷️ الكود: ${k.code}\n`;
-                    txt += `   🥇 درجة أولى: ${k.g1}\n`;
-                    txt += `   🥈 درجة ثانية: ${k.g2}\n`;
-                    txt += `   🥉 درجة ثالثة (25كجم): ${k.g3}\n`;
-                    txt += `   📝 ملاحظات: ${k.notes || 'لا يوجد'}\n`;
-                    txt += `   ................................\n`;
-                });
-                txt += `📊 إجمالي إنتاج التعبئة:\n`;
-                txt += `   • درجة أولى: ${totalG1_pkg}\n`;
-                txt += `   • درجة ثانية: ${totalG2_pkg}\n`;
-                txt += `   • درجة ثالثة: ${totalG3_pkg}\n\n`;
-            }
+            rep += `\n🏢 *5. رصيد المخزن الدائم الحالي:*\n`;
+            rep += `• درجة أولى: ${state.stock.g1 || 0} عبوة/كرتونة\n`;
+            rep += `• درجة ثانية: ${state.stock.g2 || 0} عبوة/كرتونة\n`;
+            rep += `• درجة ثالثة: ${state.stock.g3 || 0} شكارة (25كجم)\n`;
 
-            // Pkg Notes
-            const pkgNotes = Object.values(state.notes.pkg || {});
-            if(pkgNotes.length > 0) {
-                txt += `💡 ملاحظات قسم التعبئة:\n`;
-                pkgNotes.forEach(n => txt += `   • [${n.time || ''}] ${n.text}\n`);
-                txt += `\n`;
-            }
+            rep += `\n-----------------------------------\n✨ تم توليد التقرير تلقائياً عبر نظام Mo.Sh Pro`;
 
-            // 4. LOADING
-            txt += `🚚 【 4. حــركــة الـتـحـمـيـل 】\n`;
-            txt += `------------------------------------\n`;
-            const loads = Object.values(state.load);
-            let totalG1_ld = 0, totalG2_ld = 0, totalG3_ld = 0;
-            if(loads.length === 0) {
-                txt += `• لا توجد شحنات محملة.\n\n`;
-            } else {
-                loads.forEach((l, i) => {
-                    totalG1_ld += l.g1; totalG2_ld += l.g2; totalG3_ld += l.g3;
-                    txt += `📌 شحنة تحميل رقم (${i+1}):\n`;
-                    txt += `   ⏰ الوقت: ${l.time}\n`;
-                    txt += `   👤 العميل / السيارة: ${l.client}\n`;
-                    txt += `   🏷️ الكود: ${l.code || 'غير محدد'}\n`;
-                    txt += `   🥇 تحميل درجة أولى: ${l.g1}\n`;
-                    txt += `   🥈 تحميل درجة ثانية: ${l.g2}\n`;
-                    txt += `   🥉 تحميل درجة ثالثة: ${l.g3}\n`;
-                    txt += `   📝 ملاحظات: ${l.notes || 'لا يوجد'}\n`;
-                    txt += `   ................................\n`;
-                });
-                txt += `📊 إجمالي التحميل:\n`;
-                txt += `   • درجة أولى: ${totalG1_ld}\n`;
-                txt += `   • درجة ثانية: ${totalG2_ld}\n`;
-                txt += `   • درجة ثالثة: ${totalG3_ld}\n\n`;
-            }
-
-            // Load Notes
-            const loadNotes = Object.values(state.notes.load || {});
-            if(loadNotes.length > 0) {
-                txt += `💡 ملاحظات قسم التحميل:\n`;
-                loadNotes.forEach(n => txt += `   • [${n.time || ''}] ${n.text}\n`);
-                txt += `\n`;
-            }
-
-            txt += `====================================\n`;
-            txt += `✨ تم إصدار التقرير تلقائياً عبر Mo.Sh Pro\n`;
-            txt += `====================================`;
-
-            document.getElementById('txt-report-out').value = txt;
+            document.getElementById('txt-report-out').value = rep;
         }
 
         window.copyReportToClipboard = function() {
             const txt = document.getElementById('txt-report-out');
             txt.select();
-            navigator.clipboard.writeText(txt.value);
-            alert('تم نسخ تقرير الوردية المنظم بنجاح!');
+            document.execCommand('copy');
+            alert('تم نسخ تقرير الوردية إلى الحافظة بنجاح!');
         };
 
-        // --- 8. ARCHIVE & RESET ---
         window.saveShiftAndArchive = function() {
-            if(confirm('سيتم حفظ التقرير بالأرشيف وتصفير بيانات الوردية الحالية.\n\nملاحظة: رصيد المخزن الدائم لن يتأثر. استمرار؟')) {
-                const shiftId = 'Shift_' + new Date().toISOString().replace(/[:.]/g, '-');
-                const shiftPayload = {
-                    timestamp: new Date().toLocaleString('ar-EG'),
-                    summary: document.getElementById('txt-report-out').value
-                };
-
-                set(ref(db, `archive/${shiftId}`), shiftPayload);
-                set(ref(db, 'current_shift'), {});
-
-                alert('تمت أرشفة الوردية وبدء وردية جديدة بنجاح.');
-                switchTab('archive');
+            if(!confirm('هل أنت متأكد من إنهاء الوردية وأرشفتها؟ سيتم مسح بيانات الوردية الحالية لبدء وردية جديدة، مع الحفاظ على رصيد المخزن الدائم.')) {
+                return;
             }
+
+            const now = new Date();
+            const timeStampStr = `${now.toLocaleDateString('ar-EG')} - ${now.toLocaleTimeString('ar-EG')}`;
+            const summaryText = document.getElementById('txt-report-out').value;
+
+            push(refArchive, {
+                timestamp: timeStampStr,
+                summary: summaryText,
+                details: {
+                    rec: state.rec,
+                    pro: state.pro,
+                    pkg: state.pkg,
+                    load: state.load
+                }
+            }).then(() => {
+                set(ref(db, 'current_shift'), {
+                    rec: {}, pro: {}, pkg: {}, load: {}, notes: { rec:{}, pro:{}, pkg:{}, load:{} }
+                });
+                alert('تمت أرشفة الوردية بنجاح وبدء وردية جديدة!');
+            });
         };
 
+        // --- ARCHIVE LOGIC ---
         function renderArchive() {
             const container = document.getElementById('archive-list');
             container.innerHTML = '';
             const keys = Object.keys(state.archive).reverse();
 
             if(keys.length === 0) {
-                container.innerHTML = `<div class="p-8 text-center text-slate-400 text-sm">لا توجد ورديات مؤرشفة حتى الآن.</div>`;
+                container.innerHTML = `<p class="text-center text-slate-400 py-6">لا توجد ورديات مؤرشفة سابقاً</p>`;
                 return;
             }
 
             keys.forEach(key => {
                 const arc = state.archive[key];
                 container.innerHTML += `
-                    <div class="border rounded-xl bg-slate-50 overflow-hidden">
-                        <button onclick="toggleArchiveDetail('${key}')" class="w-full p-4 text-right bg-slate-100 hover:bg-slate-200 transition font-bold text-slate-700 text-sm flex justify-between items-center">
+                    <div class="border rounded-xl overflow-hidden bg-slate-50">
+                        <button onclick="window.toggleArchiveDetail('${key}')" class="w-full p-4 text-right bg-white hover:bg-slate-100 flex justify-between items-center font-bold text-slate-800 text-sm">
                             <span><i class="fa-solid fa-clock-rotate-left text-slate-500 ml-2"></i> وردية بتاريخ: ${arc.timestamp}</span>
                             <i class="fa-solid fa-chevron-down text-slate-400"></i>
                         </button>
