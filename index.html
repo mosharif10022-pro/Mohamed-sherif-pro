@@ -24,7 +24,7 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased flex flex-col min-h-screen">
 
-    <!-- LOGIN OVERLAY -->
+    <!-- LOGIN OVERLAY (FIREBASE AUTH) -->
     <div id="login-overlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
             <div class="bg-slate-900 p-6 text-center text-white">
@@ -38,14 +38,18 @@
                     <p class="text-xs text-amber-700 mt-1 font-semibold">يرجي التواصل لمعرفة كود الاستخدام</p>
                 </div>
 
-                <form id="form-login" onsubmit="window.handleLogin(event)" class="space-y-4">
+                <form id="form-login" onsubmit="window.handleLogin(event)" class="space-y-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل للمستخدم</label>
-                        <input type="text" id="login-name" required class="w-full p-3 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="أدخل اسمك...">
+                        <input type="text" id="login-name" required class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="أدخل اسمك...">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">كود الاستخدام</label>
-                        <input type="password" id="login-code" required inputmode="numeric" class="w-full p-3 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none text-center tracking-widest font-bold" placeholder="••••">
+                        <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني للحساب</label>
+                        <input type="email" id="login-email" required dir="ltr" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="admin@example.com">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور / كود الدخول</label>
+                        <input type="password" id="login-password" required class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="••••••••">
                     </div>
                     <p id="login-error" class="hidden text-xs text-rose-600 font-bold text-center"></p>
                     <button type="submit" id="login-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
@@ -99,7 +103,7 @@
                 <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-file-invoice"></i> تقرير الوردية</button>
                 <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-box-archive"></i> الأرشيف</button>
                 <button onclick="switchTab('dash')" id="tab-dash" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-lock text-amber-400"></i> لوحة المدير</button>
-                <button onclick="switchTab('users')" id="tab-users" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-shield-halved text-rose-400"></i> سجل الدخول</button>
+                <button onclick="switchTab('users')" id="tab-users" class="tab-btn hidden px-4 py-3 items-center gap-2 hover:text-white transition"><i class="fa-solid fa-shield-halved text-rose-400"></i> سجل الدخول</button>
             </div>
         </nav>
     </header>
@@ -186,7 +190,7 @@
             </div>
         </section>
 
-        <!-- NEW TAB: USERS ACCESS LOG -->
+        <!-- ADMIN ACCESS LOG TAB -->
         <section id="sec-users" class="tab-content hidden space-y-6">
             <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
                 <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b pb-3">
@@ -194,7 +198,7 @@
                         <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-shield-halved text-rose-600"></i> سجل المستخدمين الذين فتحوا البرنامج
                         </h2>
-                        <p class="text-xs text-slate-500 mt-1">هذه الصفحة محمية وتسجل تلقائياً الاسم، عنوان الـ IP، التاريخ والوقت، ونوع الجهاز.</p>
+                        <p class="text-xs text-slate-500 mt-1">متاح لحساب المدير الموثق فقط عبر Firebase Authentication وقواعد الأمان.</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="access-count" class="text-xs bg-rose-100 text-rose-800 px-3 py-1 rounded-full font-bold">0 عمليات دخول</span>
@@ -592,9 +596,8 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getDatabase, ref, set, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        // Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyAtzeuAxF4Ir6F7fILLU6GUKGHXTh0g8wM",
             authDomain: "pro-mhmd.firebaseapp.com",
@@ -606,12 +609,11 @@
             measurementId: "G-NWFGGHZ800"
         };
 
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-        const db = getDatabase(app);
+        const ADMIN_UID = "MW0xRKenNyFw9ugHkY9yi6Zdj6u2";
 
-        const APP_ACCESS_CODE = '2861';
-        const USERS_LOG_PIN = '7912';
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
 
         let state = {
             rec: {},
@@ -629,8 +631,9 @@
         let selectorData = [];
         let isDashUnlocked = false;
         let isStockUnlocked = false;
-        let isUsersUnlocked = false;
-        let currentUser = sessionStorage.getItem('mosh_user') || '';
+        let isAdminUser = false;
+        let currentUserName = sessionStorage.getItem('mosh_user_name') || '';
+        let logsUnsubscribe = null;
 
         const refRec = ref(db, 'current_shift/rec');
         const refPro = ref(db, 'current_shift/pro');
@@ -642,86 +645,121 @@
         const refArchive = ref(db, 'archive');
         const refAccessLogs = ref(db, 'access_logs');
 
-        // --- LOGIN & IP LOGGING ---
-        function applyLoggedInUI(name) {
-            currentUser = name;
-            document.getElementById('login-overlay').classList.add('hidden');
-            document.getElementById('current-user-name').innerText = name;
+        function applyUserBadge(displayName) {
+            currentUserName = displayName || 'مستخدم';
+            sessionStorage.setItem('mosh_user_name', currentUserName);
+            document.getElementById('current-user-name').innerText = currentUserName;
             document.getElementById('user-badge').classList.remove('hidden');
             document.getElementById('user-badge').classList.add('flex');
+        }
+
+        function setAdminTabVisibility(allowed) {
+            isAdminUser = allowed;
+            const usersTab = document.getElementById('tab-users');
+            if (allowed) {
+                usersTab.classList.remove('hidden');
+                usersTab.classList.add('flex');
+                if (!logsUnsubscribe) {
+                    logsUnsubscribe = onValue(refAccessLogs, (snap) => {
+                        state.accessLogs = snap.val() || {};
+                        renderAccessLogs();
+                    });
+                }
+            } else {
+                usersTab.classList.add('hidden');
+                usersTab.classList.remove('flex');
+                if (typeof logsUnsubscribe === 'function') {
+                    logsUnsubscribe();
+                    logsUnsubscribe = null;
+                }
+                if (!document.getElementById('sec-users').classList.contains('hidden')) {
+                    window.switchTab('rec');
+                }
+            }
         }
 
         window.handleLogin = async function(e) {
             e.preventDefault();
             const nameInput = document.getElementById('login-name');
-            const codeInput = document.getElementById('login-code');
+            const emailInput = document.getElementById('login-email');
+            const passInput = document.getElementById('login-password');
             const errEl = document.getElementById('login-error');
             const btn = document.getElementById('login-btn');
 
             const name = nameInput.value.trim();
-            const code = codeInput.value.trim();
+            const email = emailInput.value.trim();
+            const password = passInput.value;
 
-            if (!name) {
-                errEl.innerText = 'يرجى إدخال الاسم.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (code !== APP_ACCESS_CODE) {
-                errEl.innerText = 'كود الاستخدام غير صحيح! يرجى التواصل مع م/ محمد شريف.';
+            if (!name || !email || !password) {
+                errEl.innerText = 'يرجى إدخال الاسم والبريد الإلكتروني وكلمة المرور.';
                 errEl.classList.remove('hidden');
                 return;
             }
 
             errEl.classList.add('hidden');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الدخول وتسجيل البيانات...';
-
-            let userIP = 'غير متاح';
-            try {
-                const res = await fetch('https://api.ipify.org?format=json');
-                if (res.ok) {
-                    const data = await res.json();
-                    userIP = data.ip || 'غير متاح';
-                }
-            } catch (_) {
-                userIP = 'غير متاح (تعذر الاتصال بخدمة IP)';
-            }
-
-            const now = new Date();
-            const dateTimeStr = `${now.toLocaleDateString('ar-EG')} - ${now.toLocaleTimeString('ar-EG')}`;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق من الحساب...';
 
             try {
+                const cred = await signInWithEmailAndPassword(auth, email, password);
+                applyUserBadge(name);
+
+                let userIP = 'غير متاح';
+                try {
+                    const res = await fetch('https://api.ipify.org?format=json');
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && data.ip) userIP = data.ip;
+                    }
+                } catch (_) {}
+
+                const now = new Date();
+                const dateTimeStr = `${now.toLocaleDateString('ar-EG')} - ${now.toLocaleTimeString('ar-EG')}`;
+
                 await push(refAccessLogs, {
                     name: name,
+                    email: cred.user.email || email,
+                    uid: cred.user.uid,
                     ip: userIP,
                     time: dateTimeStr,
                     device: navigator.userAgent,
                     timestamp: Date.now()
                 });
-            } catch (_) {}
 
-            sessionStorage.setItem('mosh_user', name);
-            applyLoggedInUI(name);
-
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> دخول للبرنامج';
+                document.getElementById('login-overlay').classList.add('hidden');
+                passInput.value = '';
+            } catch (_) {
+                errEl.innerText = 'تعذر تسجيل الدخول! تأكد من صحة البريد الإلكتروني وكلمة المرور أو تواصل مع م/ محمد شريف.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> دخول للبرنامج';
+            }
         };
 
-        window.handleLogout = function() {
-            if (confirm('هل تريد تسجيل الخروج من البرنامج؟')) {
-                sessionStorage.removeItem('mosh_user');
-                currentUser = '';
-                document.getElementById('user-badge').classList.add('hidden');
-                document.getElementById('user-badge').classList.remove('flex');
-                document.getElementById('login-code').value = '';
-                document.getElementById('login-overlay').classList.remove('hidden');
-            }
+        window.handleLogout = async function() {
+            if (!confirm('هل تريد تسجيل الخروج من البرنامج؟')) return;
+            sessionStorage.removeItem('mosh_user_name');
+            currentUserName = '';
+            isDashUnlocked = false;
+            isStockUnlocked = false;
+            document.getElementById('user-badge').classList.add('hidden');
+            document.getElementById('user-badge').classList.remove('flex');
+            try {
+                await signOut(auth);
+            } catch (_) {}
+            document.getElementById('login-overlay').classList.remove('hidden');
         };
 
         function renderAccessLogs() {
             const tbody = document.getElementById('tbl-access-body');
             if (!tbody) return;
             tbody.innerHTML = '';
+
+            if (!isAdminUser) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-rose-600 font-bold">غير مصرح بعرض هذا السجل</td></tr>`;
+                return;
+            }
 
             const entries = Object.entries(state.accessLogs || {}).sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
             document.getElementById('access-count').innerText = `${entries.length} عمليات دخول`;
@@ -745,15 +783,26 @@
         }
 
         window.clearAccessLogs = function() {
+            if (!isAdminUser) {
+                alert('هذه الصلاحية مخصصة للمدير فقط.');
+                return;
+            }
             if (confirm('هل أنت متأكد من مسح سجل الدخول بالكامل؟')) {
                 set(refAccessLogs, {});
             }
         };
 
         window.addEventListener('DOMContentLoaded', () => {
-            if (currentUser) {
-                applyLoggedInUI(currentUser);
-            }
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    document.getElementById('login-overlay').classList.add('hidden');
+                    applyUserBadge(currentUserName || user.email || 'مستخدم');
+                    setAdminTabVisibility(user.uid === ADMIN_UID);
+                } else {
+                    setAdminTabVisibility(false);
+                    document.getElementById('login-overlay').classList.remove('hidden');
+                }
+            });
 
             const connectedRef = ref(db, '.info/connected');
             onValue(connectedRef, (snap) => {
@@ -819,15 +868,14 @@
                 state.archive = snap.val() || {};
                 renderArchive();
             });
-
-            onValue(refAccessLogs, snap => {
-                state.accessLogs = snap.val() || {};
-                renderAccessLogs();
-            });
         });
 
         // Tab Switcher
         window.switchTab = function(tabKey) {
+            if (tabKey === 'users' && !isAdminUser) {
+                alert('هذا القسم متاح لحساب المدير فقط.');
+                return;
+            }
             if (tabKey === 'dash' && !isDashUnlocked) {
                 const pass = prompt('قسم لوحة المدير محمي. أدخل الرقم السري:');
                 if (pass === '5555') isDashUnlocked = true;
@@ -836,11 +884,6 @@
             if (tabKey === 'stock' && !isStockUnlocked) {
                 const pass = prompt('قسم المخزن الدائم محمي. أدخل الرقم السري:');
                 if (pass === '5555') isStockUnlocked = true;
-                else { alert('الرقم السري غير صحيح!'); return; }
-            }
-            if (tabKey === 'users' && !isUsersUnlocked) {
-                const pass = prompt('صفحة سجل الدخول محمية. أدخل الرقم السري:');
-                if (pass === USERS_LOG_PIN) isUsersUnlocked = true;
                 else { alert('الرقم السري غير صحيح!'); return; }
             }
 
@@ -962,7 +1005,7 @@
                 cratesIn: cratesIn,
                 cratesOut: cratesOut,
                 notes: notes,
-                by: currentUser || '-',
+                by: currentUserName || '-',
                 timestamp: Date.now()
             });
 
@@ -1024,7 +1067,7 @@
                 code: code,
                 pallets: pallets,
                 notes: notes,
-                by: currentUser || '-',
+                by: currentUserName || '-',
                 timestamp: Date.now()
             });
 
@@ -1088,7 +1131,7 @@
                 g2: g2,
                 g3: g3,
                 notes: notes,
-                by: currentUser || '-',
+                by: currentUserName || '-',
                 timestamp: Date.now()
             });
 
@@ -1171,7 +1214,7 @@
                 g2: g2,
                 g3: g3,
                 notes: notes,
-                by: currentUser || '-',
+                by: currentUserName || '-',
                 timestamp: Date.now()
             });
 
