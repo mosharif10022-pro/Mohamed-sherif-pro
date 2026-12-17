@@ -45,7 +45,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني للحساب</label>
-                        <input type="email" id="login-email" required dir="ltr" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="admin@example.com">
+                        <input type="email" id="login-email" required dir="ltr" class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="example@gmail.com">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور / كود الدخول</label>
@@ -198,7 +198,7 @@
                         <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-shield-halved text-rose-600"></i> سجل المستخدمين الذين فتحوا البرنامج
                         </h2>
-                        <p class="text-xs text-slate-500 mt-1">متاح لحساب المدير الموثق فقط عبر Firebase Authentication وقواعد الأمان.</p>
+                        <p class="text-xs text-slate-500 mt-1">متاح لحساب المدير الموثق فقط ويسجّل تلقائياً الاسم، الحساب، IP، الوقت، والجهاز والبيئة.</p>
                     </div>
                     <div class="flex items-center gap-2">
                         <span id="access-count" class="text-xs bg-rose-100 text-rose-800 px-3 py-1 rounded-full font-bold">0 عمليات دخول</span>
@@ -212,10 +212,10 @@
                     <table class="w-full text-sm text-right text-slate-600">
                         <thead class="bg-slate-100 text-slate-700 font-bold border-b">
                             <tr>
-                                <th class="p-3">اسم المستخدم</th>
+                                <th class="p-3">المستخدم والحساب</th>
                                 <th class="p-3">عنوان الـ IP</th>
                                 <th class="p-3">التاريخ والوقت</th>
-                                <th class="p-3">الجهاز / المتصفح</th>
+                                <th class="p-3">الجهاز والبيئة التلقائية</th>
                             </tr>
                         </thead>
                         <tbody id="tbl-access-body"></tbody>
@@ -644,6 +644,33 @@
         const refArchive = ref(db, 'archive');
         const refAccessLogs = ref(db, 'access_logs');
 
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function parseDeviceSummary(ua) {
+            const s = String(ua || '');
+            let os = 'جهاز غير معروف';
+            if (/android/i.test(s)) os = 'Android';
+            else if (/iphone|ipad|ipod/i.test(s)) os = 'iOS';
+            else if (/windows/i.test(s)) os = 'Windows';
+            else if (/macintosh|mac os x/i.test(s)) os = 'macOS';
+            else if (/linux/i.test(s)) os = 'Linux';
+
+            let browser = 'متصفح';
+            if (/edg/i.test(s)) browser = 'Edge';
+            else if (/opr|opera/i.test(s)) browser = 'Opera';
+            else if (/chrome|crios/i.test(s)) browser = 'Chrome';
+            else if (/firefox|fxios/i.test(s)) browser = 'Firefox';
+            else if (/safari/i.test(s)) browser = 'Safari';
+
+            return `${os} • ${browser}`;
+        }
+
         function applyUserBadge(displayName) {
             currentUserName = displayName || 'مستخدم';
             sessionStorage.setItem('mosh_user_name', currentUserName);
@@ -704,23 +731,43 @@
                 applyUserBadge(name);
 
                 let userIP = 'غير متاح';
+                let ipGeo = '';
                 try {
-                    const res = await fetch('https://api.ipify.org?format=json');
+                    const res = await fetch('https://ipapi.co/json/');
                     if (res.ok) {
-                        const data = await res.json();
-                        if (data && data.ip) userIP = data.ip;
+                        const d = await res.json();
+                        if (d && d.ip) userIP = d.ip;
+                        const loc = [d?.city, d?.region, d?.country_name].filter(Boolean).join(' - ');
+                        const isp = d?.org || '';
+                        ipGeo = [loc, isp].filter(Boolean).join(' | ');
                     }
-                } catch (_) {}
+                } catch (_) {
+                    try {
+                        const res2 = await fetch('https://api.ipify.org?format=json');
+                        if (res2.ok) {
+                            const d2 = await res2.json();
+                            if (d2 && d2.ip) userIP = d2.ip;
+                        }
+                    } catch (_) {}
+                }
 
                 const now = new Date();
                 const dateTimeStr = `${now.toLocaleDateString('ar-EG')} - ${now.toLocaleTimeString('ar-EG')}`;
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '-';
+                const screenInfo = `${window.screen?.width || window.innerWidth}x${window.screen?.height || window.innerHeight}`;
 
                 await push(refAccessLogs, {
                     name: name,
                     email: cred.user.email || email,
                     uid: cred.user.uid,
                     ip: userIP,
+                    ipGeo: ipGeo,
                     time: dateTimeStr,
+                    language: navigator.language || '-',
+                    timezone: tz,
+                    screen: screenInfo,
+                    online: navigator.onLine ? 'متصل' : 'أوفلاين',
+                    deviceSummary: parseDeviceSummary(navigator.userAgent),
                     device: navigator.userAgent,
                     timestamp: Date.now()
                 });
@@ -771,13 +818,36 @@
             }
 
             entries.forEach(([, log]) => {
-                const safeDevice = (log.device || '-').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const safeName = escapeHtml(log.name || '-');
+                const safeEmail = escapeHtml(log.email || '-');
+                const safeUid = escapeHtml(log.uid || '-');
+                const safeIp = escapeHtml(log.ip || 'غير متاح');
+                const safeGeo = escapeHtml(log.ipGeo || '');
+                const safeTime = escapeHtml(log.time || '-');
+                const safeSummary = escapeHtml(log.deviceSummary || parseDeviceSummary(log.device));
+                const safeLang = escapeHtml(log.language || '-');
+                const safeTz = escapeHtml(log.timezone || '-');
+                const safeScreen = escapeHtml(log.screen || '-');
+                const safeOnline = escapeHtml(log.online || '-');
+                const safeDevice = escapeHtml(log.device || '-');
+
                 tbody.innerHTML += `
-                    <tr class="border-b hover:bg-slate-50">
-                        <td class="p-3 font-bold text-slate-800">${log.name || '-'}</td>
-                        <td class="p-3 font-mono text-xs text-emerald-700 font-bold" dir="ltr">${log.ip || 'غير متاح'}</td>
-                        <td class="p-3 text-xs text-slate-600">${log.time || '-'}</td>
-                        <td class="p-3 text-[11px] text-slate-500 max-w-xs truncate" title="${safeDevice}">${safeDevice}</td>
+                    <tr class="border-b hover:bg-slate-50 align-top">
+                        <td class="p-3">
+                            <div class="font-bold text-slate-800">${safeName}</div>
+                            <div class="text-xs text-slate-600" dir="ltr">${safeEmail}</div>
+                            <div class="text-[10px] font-mono text-slate-400 mt-0.5" dir="ltr">UID: ${safeUid}</div>
+                        </td>
+                        <td class="p-3">
+                            <div class="font-mono text-xs text-emerald-700 font-bold" dir="ltr">${safeIp}</div>
+                            ${safeGeo ? `<div class="text-[11px] text-slate-500 mt-0.5">${safeGeo}</div>` : ''}
+                        </td>
+                        <td class="p-3 text-xs text-slate-600">${safeTime}</td>
+                        <td class="p-3 text-xs text-slate-600 space-y-1">
+                            <div class="font-bold text-slate-800">${safeSummary}</div>
+                            <div class="text-[11px] text-slate-500">اللغة: ${safeLang} • المنطقة: ${safeTz} • الشاشة: ${safeScreen} • ${safeOnline}</div>
+                            <div class="text-[10px] text-slate-400 max-w-xs truncate" title="${safeDevice}">${safeDevice}</div>
+                        </td>
                     </tr>
                 `;
             });
