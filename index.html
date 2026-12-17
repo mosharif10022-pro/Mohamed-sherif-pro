@@ -24,9 +24,41 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased flex flex-col min-h-screen">
 
+    <!-- LOGIN OVERLAY -->
+    <div id="login-overlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+            <div class="bg-slate-900 p-6 text-center text-white">
+                <i class="fa-solid fa-boxes-packing text-emerald-400 text-4xl mb-2"></i>
+                <h2 class="text-xl font-extrabold text-emerald-400">Mo.Sh Pro V9.0</h2>
+                <p class="text-xs text-slate-300 mt-1">نظام متابعة الإنتاج والمخزن الذكي</p>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center text-sm">
+                    <p class="font-bold text-amber-900">البرنامج خاص ب م/ محمد شريف <span dir="ltr">01024130519</span></p>
+                    <p class="text-xs text-amber-700 mt-1 font-semibold">يرجي التواصل لمعرفة كود الاستخدام</p>
+                </div>
+
+                <form id="form-login" onsubmit="window.handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل للمستخدم</label>
+                        <input type="text" id="login-name" required class="w-full p-3 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="أدخل اسمك...">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">كود الاستخدام</label>
+                        <input type="password" id="login-code" required inputmode="numeric" class="w-full p-3 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none text-center tracking-widest font-bold" placeholder="••••">
+                    </div>
+                    <p id="login-error" class="hidden text-xs text-rose-600 font-bold text-center"></p>
+                    <button type="submit" id="login-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> دخول للبرنامج
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Header -->
     <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center gap-2 flex-wrap">
             <div class="flex items-center space-x-3 space-x-reverse">
                 <i class="fa-solid font-bold text-emerald-400 text-2xl fa-boxes-packing"></i>
                 <div>
@@ -35,13 +67,24 @@
                 </div>
             </div>
             
-            <!-- Sync Indicator -->
-            <div id="syncStatus" class="flex items-center space-x-2 space-x-reverse text-xs bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
-                <span class="relative flex h-2.5 w-2.5">
-                  <span id="syncPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                </span>
-                <span id="syncText" class="text-slate-300">جاري الاتصال...</span>
+            <div class="flex items-center gap-2">
+                <!-- Current User Badge -->
+                <div id="user-badge" class="hidden items-center gap-2 text-xs bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+                    <i class="fa-solid fa-user-check text-emerald-400"></i>
+                    <span id="current-user-name" class="text-slate-200 font-bold"></span>
+                    <button onclick="window.handleLogout()" class="text-rose-400 hover:text-rose-300 mr-1" title="تسجيل خروج">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
+                </div>
+
+                <!-- Sync Indicator -->
+                <div id="syncStatus" class="flex items-center space-x-2 space-x-reverse text-xs bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+                    <span class="relative flex h-2.5 w-2.5">
+                      <span id="syncPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span id="syncDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span id="syncText" class="text-slate-300">جاري الاتصال...</span>
+                </div>
             </div>
         </div>
 
@@ -56,6 +99,7 @@
                 <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-file-invoice"></i> تقرير الوردية</button>
                 <button onclick="switchTab('archive')" id="tab-archive" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-box-archive"></i> الأرشيف</button>
                 <button onclick="switchTab('dash')" id="tab-dash" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-lock text-amber-400"></i> لوحة المدير</button>
+                <button onclick="switchTab('users')" id="tab-users" class="tab-btn px-4 py-3 flex items-center gap-2 hover:text-white transition"><i class="fa-solid fa-shield-halved text-rose-400"></i> سجل الدخول</button>
             </div>
         </nav>
     </header>
@@ -137,6 +181,40 @@
                             </tr>
                         </thead>
                         <tbody id="tbl-suppliers-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW TAB: USERS ACCESS LOG -->
+        <section id="sec-users" class="tab-content hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 border-b pb-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-rose-600"></i> سجل المستخدمين الذين فتحوا البرنامج
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">هذه الصفحة محمية وتسجل تلقائياً الاسم، عنوان الـ IP، التاريخ والوقت، ونوع الجهاز.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="access-count" class="text-xs bg-rose-100 text-rose-800 px-3 py-1 rounded-full font-bold">0 عمليات دخول</span>
+                        <button onclick="window.clearAccessLogs()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1">
+                            <i class="fa-solid fa-trash"></i> مسح السجل
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border rounded-xl">
+                    <table class="w-full text-sm text-right text-slate-600">
+                        <thead class="bg-slate-100 text-slate-700 font-bold border-b">
+                            <tr>
+                                <th class="p-3">اسم المستخدم</th>
+                                <th class="p-3">عنوان الـ IP</th>
+                                <th class="p-3">التاريخ والوقت</th>
+                                <th class="p-3">الجهاز / المتصفح</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbl-access-body"></tbody>
                     </table>
                 </div>
             </div>
@@ -532,6 +610,9 @@
         const analytics = getAnalytics(app);
         const db = getDatabase(app);
 
+        const APP_ACCESS_CODE = '2861';
+        const USERS_LOG_PIN = '7912';
+
         let state = {
             rec: {},
             pro: {},
@@ -540,13 +621,16 @@
             notes: { rec: {}, pro: {}, pkg: {}, load: {} },
             stock: { g1: 0, g2: 0, g3: 0 },
             suppliers: {},
-            archive: {}
+            archive: {},
+            accessLogs: {}
         };
 
         let currentModalTarget = null;
         let selectorData = [];
         let isDashUnlocked = false;
         let isStockUnlocked = false;
+        let isUsersUnlocked = false;
+        let currentUser = sessionStorage.getItem('mosh_user') || '';
 
         const refRec = ref(db, 'current_shift/rec');
         const refPro = ref(db, 'current_shift/pro');
@@ -556,8 +640,121 @@
         const refStock = ref(db, 'permanent_stock');
         const refSuppliers = ref(db, 'suppliers');
         const refArchive = ref(db, 'archive');
+        const refAccessLogs = ref(db, 'access_logs');
+
+        // --- LOGIN & IP LOGGING ---
+        function applyLoggedInUI(name) {
+            currentUser = name;
+            document.getElementById('login-overlay').classList.add('hidden');
+            document.getElementById('current-user-name').innerText = name;
+            document.getElementById('user-badge').classList.remove('hidden');
+            document.getElementById('user-badge').classList.add('flex');
+        }
+
+        window.handleLogin = async function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('login-name');
+            const codeInput = document.getElementById('login-code');
+            const errEl = document.getElementById('login-error');
+            const btn = document.getElementById('login-btn');
+
+            const name = nameInput.value.trim();
+            const code = codeInput.value.trim();
+
+            if (!name) {
+                errEl.innerText = 'يرجى إدخال الاسم.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if (code !== APP_ACCESS_CODE) {
+                errEl.innerText = 'كود الاستخدام غير صحيح! يرجى التواصل مع م/ محمد شريف.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الدخول وتسجيل البيانات...';
+
+            let userIP = 'غير متاح';
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                if (res.ok) {
+                    const data = await res.json();
+                    userIP = data.ip || 'غير متاح';
+                }
+            } catch (_) {
+                userIP = 'غير متاح (تعذر الاتصال بخدمة IP)';
+            }
+
+            const now = new Date();
+            const dateTimeStr = `${now.toLocaleDateString('ar-EG')} - ${now.toLocaleTimeString('ar-EG')}`;
+
+            try {
+                await push(refAccessLogs, {
+                    name: name,
+                    ip: userIP,
+                    time: dateTimeStr,
+                    device: navigator.userAgent,
+                    timestamp: Date.now()
+                });
+            } catch (_) {}
+
+            sessionStorage.setItem('mosh_user', name);
+            applyLoggedInUI(name);
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> دخول للبرنامج';
+        };
+
+        window.handleLogout = function() {
+            if (confirm('هل تريد تسجيل الخروج من البرنامج؟')) {
+                sessionStorage.removeItem('mosh_user');
+                currentUser = '';
+                document.getElementById('user-badge').classList.add('hidden');
+                document.getElementById('user-badge').classList.remove('flex');
+                document.getElementById('login-code').value = '';
+                document.getElementById('login-overlay').classList.remove('hidden');
+            }
+        };
+
+        function renderAccessLogs() {
+            const tbody = document.getElementById('tbl-access-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const entries = Object.entries(state.accessLogs || {}).sort((a, b) => (b[1].timestamp || 0) - (a[1].timestamp || 0));
+            document.getElementById('access-count').innerText = `${entries.length} عمليات دخول`;
+
+            if (entries.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-slate-400">لا توجد سجلات دخول حالياً</td></tr>`;
+                return;
+            }
+
+            entries.forEach(([, log]) => {
+                const safeDevice = (log.device || '-').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                tbody.innerHTML += `
+                    <tr class="border-b hover:bg-slate-50">
+                        <td class="p-3 font-bold text-slate-800">${log.name || '-'}</td>
+                        <td class="p-3 font-mono text-xs text-emerald-700 font-bold" dir="ltr">${log.ip || 'غير متاح'}</td>
+                        <td class="p-3 text-xs text-slate-600">${log.time || '-'}</td>
+                        <td class="p-3 text-[11px] text-slate-500 max-w-xs truncate" title="${safeDevice}">${safeDevice}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.clearAccessLogs = function() {
+            if (confirm('هل أنت متأكد من مسح سجل الدخول بالكامل؟')) {
+                set(refAccessLogs, {});
+            }
+        };
 
         window.addEventListener('DOMContentLoaded', () => {
+            if (currentUser) {
+                applyLoggedInUI(currentUser);
+            }
+
             const connectedRef = ref(db, '.info/connected');
             onValue(connectedRef, (snap) => {
                 const syncText = document.getElementById('syncText');
@@ -622,6 +819,11 @@
                 state.archive = snap.val() || {};
                 renderArchive();
             });
+
+            onValue(refAccessLogs, snap => {
+                state.accessLogs = snap.val() || {};
+                renderAccessLogs();
+            });
         });
 
         // Tab Switcher
@@ -634,6 +836,11 @@
             if (tabKey === 'stock' && !isStockUnlocked) {
                 const pass = prompt('قسم المخزن الدائم محمي. أدخل الرقم السري:');
                 if (pass === '5555') isStockUnlocked = true;
+                else { alert('الرقم السري غير صحيح!'); return; }
+            }
+            if (tabKey === 'users' && !isUsersUnlocked) {
+                const pass = prompt('صفحة سجل الدخول محمية. أدخل الرقم السري:');
+                if (pass === USERS_LOG_PIN) isUsersUnlocked = true;
                 else { alert('الرقم السري غير صحيح!'); return; }
             }
 
@@ -755,6 +962,7 @@
                 cratesIn: cratesIn,
                 cratesOut: cratesOut,
                 notes: notes,
+                by: currentUser || '-',
                 timestamp: Date.now()
             });
 
@@ -816,6 +1024,7 @@
                 code: code,
                 pallets: pallets,
                 notes: notes,
+                by: currentUser || '-',
                 timestamp: Date.now()
             });
 
@@ -879,6 +1088,7 @@
                 g2: g2,
                 g3: g3,
                 notes: notes,
+                by: currentUser || '-',
                 timestamp: Date.now()
             });
 
@@ -961,6 +1171,7 @@
                 g2: g2,
                 g3: g3,
                 notes: notes,
+                by: currentUser || '-',
                 timestamp: Date.now()
             });
 
