@@ -51,7 +51,7 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور / كود الدخول</label>
                         <input type="password" id="login-password" required class="w-full p-2.5 bg-slate-50 border rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="••••••••">
                     </div>
-                    <p id="login-error" class="hidden text-xs text-rose-600 font-bold text-center"></p>
+                    <p id="login-error" dir="ltr" class="hidden text-xs text-rose-600 font-bold text-center break-words bg-rose-50 border border-rose-200 rounded-lg p-2"></p>
                     <button type="submit" id="login-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i> دخول للبرنامج
                     </button>
@@ -691,7 +691,7 @@
             const password = passInput.value;
 
             if (!name || !email || !password) {
-                errEl.innerText = 'يرجى إدخال الاسم والبريد الإلكتروني وكلمة المرور.';
+                errEl.innerText = 'missing-fields: يرجى إدخال الاسم والبريد الإلكتروني وكلمة المرور.';
                 errEl.classList.remove('hidden');
                 return;
             }
@@ -728,8 +728,10 @@
 
                 document.getElementById('login-overlay').classList.add('hidden');
                 passInput.value = '';
-            } catch (_) {
-                errEl.innerText = 'تعذر تسجيل الدخول! تأكد من صحة البريد الإلكتروني وكلمة المرور أو تواصل مع م/ محمد شريف.';
+            } catch (err) {
+                const code = err?.code || 'unknown-error';
+                const msg = err?.message || 'Unknown error occurred during authentication.';
+                errEl.innerText = `[${code}] ${msg}`;
                 errEl.classList.remove('hidden');
             } finally {
                 btn.disabled = false;
